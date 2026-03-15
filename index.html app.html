@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#FDF6F0;}
+#doce-gestao-root{height:100vh;}
+body{overscroll-behavior-y:contain;}
+</style>
+</head>
+<body>
+<div id="doce-gestao-root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+
+
+// ============================================================
+// GLOBAL STYLES
+// ============================================================
+const GlobalStyle = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #C8856A;
+      --rose-light: #E8C4B5;
+      --rose-dark: #9E5A42;
+      --cream: #FDF6F0;
+      --cream-2: #F5EBE3;
+      --brown: #4A2C1E;
+      --brown-mid: #7A4A36;
+      --gold: #C9A96E;
+      --gold-light: #E8D5B0;
+      --white: #FFFDF9;
+      --gray: #8B7B74;
+      --gray-light: #D4C9C4;
+      --success: #6B9E78;
+      --danger: #C8706A;
+      --shadow: 0 4px 24px rgba(74,44,30,0.10);
+      --shadow-lg: 0 8px 40px rgba(74,44,30,0.16);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--brown); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--cream-2); }
+    ::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 4px; }
+
+    .app-container {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--brown);
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+    }
+    .header-logo span { color: var(--rose-light); font-style: italic; }
+    .header-subtitle {
+      font-size: 10px;
+      color: var(--gray-light);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    .header-icon {
+      width: 38px; height: 38px;
+      background: rgba(200,133,106,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: var(--white);
+      border-top: 1px solid var(--cream-2);
+      display: flex;
+      box-shadow: 0 -4px 20px rgba(74,44,30,0.08);
+      z-index: 100;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      position: relative;
+    }
+    .nav-item.active .nav-icon { color: var(--rose); }
+    .nav-item.active .nav-label { color: var(--rose); font-weight: 600; }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: var(--rose);
+      border-radius: 0 0 4px 4px;
+    }
+    .nav-icon { font-size: 20px; color: var(--gray); margin-bottom: 2px; }
+    .nav-label { font-size: 9px; color: var(--gray); letter-spacing: 0.5px; text-transform: uppercase; }
+
+    /* CONTENT */
+    .content { flex: 1; overflow-y: auto; padding: 20px 16px 16px; }
+
+    /* CARDS */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--brown);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title-icon {
+      width: 32px; height: 32px;
+      background: var(--cream-2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--brown);
+      color: var(--gold-light);
+    }
+    .btn-primary:hover { background: var(--brown-mid); }
+    .btn-rose {
+      background: var(--rose);
+      color: white;
+    }
+    .btn-rose:hover { background: var(--rose-dark); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--rose-light);
+      color: var(--rose-dark);
+    }
+    .btn-outline:hover { background: var(--cream-2); }
+    .btn-ghost {
+      background: var(--cream-2);
+      color: var(--brown-mid);
+    }
+    .btn-sm { padding: 8px 14px; font-size: 12px; }
+    .btn-full { width: 100%; }
+    .btn-gold { background: var(--gold); color: var(--brown); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+
+    /* INPUTS */
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--cream-2);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--brown);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--rose-light); }
+    .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--cream-2);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--brown);
+      background: var(--white);
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* TAGS / BADGES */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-rose { background: rgba(200,133,106,0.15); color: var(--rose-dark); }
+    .badge-gold { background: rgba(201,169,110,0.2); color: #8A6A30; }
+    .badge-success { background: rgba(107,158,120,0.15); color: #3D7050; }
+    .badge-danger { background: rgba(200,112,106,0.15); color: #8A3530; }
+    .badge-gray { background: var(--cream-2); color: var(--gray); }
+
+    /* STATS CARDS */
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--brown); }
+    .stat-change { font-size: 11px; color: var(--success); margin-top: 4px; }
+    .stat-icon { font-size: 24px; margin-bottom: 8px; }
+
+    /* INGREDIENT ROW */
+    .ingredient-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .ingredient-name { flex: 1; font-size: 13px; font-weight: 500; }
+    .ingredient-qty { font-size: 13px; color: var(--gray); min-width: 80px; text-align: right; }
+    .ingredient-cost { font-size: 13px; font-weight: 600; color: var(--rose-dark); min-width: 70px; text-align: right; }
+
+    /* SALE CARD */
+    .sale-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      border-left: 3px solid var(--rose);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .sale-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .sale-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .sale-card-title { font-weight: 600; font-size: 14px; color: var(--brown); }
+    .sale-card-client { font-size: 12px; color: var(--gray); margin-top: 2px; }
+    .sale-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .sale-price { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: var(--rose-dark); }
+    .sale-date { font-size: 11px; color: var(--gray); }
+
+    /* TUTORIAL OVERLAY */
+    .tutorial-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .tutorial-spotlight {
+      position: absolute;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.65);
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+    .tutorial-tooltip {
+      position: absolute;
+      background: var(--brown);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      max-width: 260px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: all;
+    }
+    .tutorial-tooltip h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+    .tutorial-tooltip p { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.85); }
+    .tutorial-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .tutorial-step { font-size: 11px; color: var(--gray-light); }
+
+    /* PRICE RESULT */
+    .price-result {
+      background: linear-gradient(135deg, var(--brown) 0%, var(--brown-mid) 100%);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: white;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .price-result-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 8px; }
+    .price-result-value { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 700; color: var(--gold-light); }
+    .price-result-breakdown { display: flex; justify-content: space-around; margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px; }
+    .price-result-item { text-align: center; }
+    .price-result-item-label { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; }
+    .price-result-item-val { font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.9); margin-top: 2px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      background: var(--white);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 430px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle { width: 40px; height: 4px; background: var(--gray-light); border-radius: 4px; margin: -8px auto 20px; }
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--brown); margin-bottom: 16px; }
+
+    /* SEARCH BOX */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-box input {
+      width: 100%; padding: 12px 14px 12px 40px;
+      border: 1.5px solid var(--cream-2);
+      border-radius: 50px;
+      font-size: 14px;
+      outline: none;
+      background: var(--white);
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--rose-light); }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 16px; }
+
+    /* TABS */
+    .tabs { display: flex; background: var(--cream-2); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 16px; gap: 2px; }
+    .tab {
+      flex: 1; padding: 8px; text-align: center;
+      font-size: 12px; font-weight: 500;
+      border-radius: 7px; cursor: pointer;
+      border: none; background: transparent;
+      color: var(--gray); transition: all 0.2s;
+    }
+    .tab.active { background: var(--white); color: var(--brown); box-shadow: 0 1px 6px rgba(0,0,0,0.08); font-weight: 600; }
+
+    /* DIVIDER */
+    .divider { height: 1px; background: var(--cream-2); margin: 12px 0; }
+
+    /* LIST ITEM */
+    .list-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: var(--radius-sm);
+      cursor: pointer; transition: background 0.15s;
+      border-bottom: 1px solid var(--cream-2);
+    }
+    .list-item:hover { background: var(--cream); }
+    .list-item-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .list-item-content { flex: 1; }
+    .list-item-title { font-size: 14px; font-weight: 500; color: var(--brown); }
+    .list-item-sub { font-size: 12px; color: var(--gray); margin-top: 2px; }
+    .list-item-right { text-align: right; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--gray); }
+    .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--brown); margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; line-height: 1.5; }
+
+    /* FILTER PILLS */
+    .filter-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; scrollbar-width: none; }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 500;
+      border: 1.5px solid var(--cream-2);
+      background: var(--white); color: var(--gray);
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .pill.active { background: var(--brown); color: var(--gold-light); border-color: var(--brown); }
+
+    /* WELCOME SCREEN */
+    .welcome {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--brown) 0%, var(--brown-mid) 60%, var(--rose-dark) 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .welcome-logo { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+    .welcome-logo span { color: var(--rose-light); font-style: italic; }
+    .welcome-tagline { font-size: 14px; color: rgba(255,255,255,0.7); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; }
+    .welcome-desc { font-size: 16px; color: rgba(255,255,255,0.85); line-height: 1.7; margin-bottom: 40px; max-width: 320px; }
+    .welcome-features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-bottom: 40px; }
+    .welcome-feature {
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: left;
+    }
+    .welcome-feature-icon { font-size: 24px; margin-bottom: 8px; }
+    .welcome-feature-title { font-size: 13px; font-weight: 600; color: var(--gold-light); margin-bottom: 4px; }
+    .welcome-feature-desc { font-size: 11px; color: rgba(255,255,255,0.65); line-height: 1.4; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: var(--brown);
+      color: var(--white);
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      z-index: 999;
+      box-shadow: var(--shadow-lg);
+      animation: fadeInUp 0.3s ease;
+      white-space: nowrap;
+    }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 4px;
+    }
+    .section-subtitle { font-size: 13px; color: var(--gray); margin-bottom: 20px; }
+    
+    .info-box {
+      background: rgba(200,133,106,0.1);
+      border: 1px solid var(--rose-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--rose-dark);
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  `}</style>
+);
+
+// ============================================================
+// DATA
+// ============================================================
+const INGREDIENTS_DB = [
+  { id: 1, cat: "🌾 Farinhas", name: "Farinha de Trigo", unit: "kg", emoji: "🌾" },
+  { id: 2, cat: "🌾 Farinhas", name: "Farinha de Amêndoa", unit: "kg", emoji: "🌰" },
+  { id: 3, cat: "🌾 Farinhas", name: "Farinha de Arroz", unit: "kg", emoji: "🌾" },
+  { id: 4, cat: "🌾 Farinhas", name: "Amido de Milho", unit: "kg", emoji: "🌽" },
+  { id: 5, cat: "🍫 Chocolates", name: "Chocolate ao Leite", unit: "kg", emoji: "🍫" },
+  { id: 6, cat: "🍫 Chocolates", name: "Chocolate Meio Amargo", unit: "kg", emoji: "🍫" },
+  { id: 7, cat: "🍫 Chocolates", name: "Chocolate Branco", unit: "kg", emoji: "🍫" },
+  { id: 8, cat: "🍫 Chocolates", name: "Cacau em Pó", unit: "kg", emoji: "🍫" },
+  { id: 9, cat: "🍫 Chocolates", name: "Chocolate Nobre 70%", unit: "kg", emoji: "🍫" },
+  { id: 10, cat: "🥚 Ovos & Laticínios", name: "Ovos", unit: "un", emoji: "🥚" },
+  { id: 11, cat: "🥚 Ovos & Laticínios", name: "Manteiga", unit: "kg", emoji: "🧈" },
+  { id: 12, cat: "🥚 Ovos & Laticínios", name: "Leite Integral", unit: "L", emoji: "🥛" },
+  { id: 13, cat: "🥚 Ovos & Laticínios", name: "Creme de Leite", unit: "L", emoji: "🥛" },
+  { id: 14, cat: "🥚 Ovos & Laticínios", name: "Leite Condensado", unit: "kg", emoji: "🥛" },
+  { id: 15, cat: "🥚 Ovos & Laticínios", name: "Cream Cheese", unit: "kg", emoji: "🧀" },
+  { id: 16, cat: "🥚 Ovos & Laticínios", name: "Iogurte Natural", unit: "kg", emoji: "🥛" },
+  { id: 17, cat: "🍬 Açúcares", name: "Açúcar Refinado", unit: "kg", emoji: "🍬" },
+  { id: 18, cat: "🍬 Açúcares", name: "Açúcar de Confeiteiro", unit: "kg", emoji: "🍬" },
+  { id: 19, cat: "🍬 Açúcares", name: "Açúcar Mascavo", unit: "kg", emoji: "🟤" },
+  { id: 20, cat: "🍬 Açúcares", name: "Mel", unit: "kg", emoji: "🍯" },
+  { id: 21, cat: "🍬 Açúcares", name: "Glucose de Milho", unit: "kg", emoji: "🍬" },
+  { id: 22, cat: "🍬 Açúcares", name: "Açúcar Invertido", unit: "kg", emoji: "🍬" },
+  { id: 23, cat: "🌸 Fermentos & Bases", name: "Fermento em Pó", unit: "g", emoji: "🌸" },
+  { id: 24, cat: "🌸 Fermentos & Bases", name: "Bicarbonato de Sódio", unit: "g", emoji: "⚗️" },
+  { id: 25, cat: "🌸 Fermentos & Bases", name: "Sal", unit: "g", emoji: "🧂" },
+  { id: 26, cat: "🌸 Fermentos & Bases", name: "Gelatina em Pó", unit: "g", emoji: "🌸" },
+  { id: 27, cat: "🌺 Essências & Aromas", name: "Essência de Baunilha", unit: "ml", emoji: "🌺" },
+  { id: 28, cat: "🌺 Essências & Aromas", name: "Extrato de Baunilha", unit: "ml", emoji: "🌺" },
+  { id: 29, cat: "🌺 Essências & Aromas", name: "Essência de Laranja", unit: "ml", emoji: "🍊" },
+  { id: 30, cat: "🌺 Essências & Aromas", name: "Essência de Limão", unit: "ml", emoji: "🍋" },
+  { id: 31, cat: "🍓 Frutas & Polpas", name: "Morango", unit: "kg", emoji: "🍓" },
+  { id: 32, cat: "🍓 Frutas & Polpas", name: "Framboesa", unit: "kg", emoji: "🫐" },
+  { id: 33, cat: "🍓 Frutas & Polpas", name: "Maracujá", unit: "kg", emoji: "🟡" },
+  { id: 34, cat: "🍓 Frutas & Polpas", name: "Limão", unit: "kg", emoji: "🍋" },
+  { id: 35, cat: "🍓 Frutas & Polpas", name: "Banana", unit: "kg", emoji: "🍌" },
+  { id: 36, cat: "🎂 Confeitos & Decoração", name: "Granulado de Chocolate", unit: "kg", emoji: "🎂" },
+  { id: 37, cat: "🎂 Confeitos & Decoração", name: "Confeitos Coloridos", unit: "kg", emoji: "🌈" },
+  { id: 38, cat: "🎂 Confeitos & Decoração", name: "Pó Dourado", unit: "g", emoji: "✨" },
+  { id: 39, cat: "🎂 Confeitos & Decoração", name: "Pó Metálico Prata", unit: "g", emoji: "⚡" },
+  { id: 40, cat: "🎂 Confeitos & Decoração", name: "Pasta Americana", unit: "kg", emoji: "🎂" },
+  { id: 41, cat: "🎂 Confeitos & Decoração", name: "Glacê Real", unit: "kg", emoji: "❄️" },
+  { id: 42, cat: "🥜 Oleaginosas", name: "Castanha de Caju", unit: "kg", emoji: "🥜" },
+  { id: 43, cat: "🥜 Oleaginosas", name: "Amendoim", unit: "kg", emoji: "🥜" },
+  { id: 44, cat: "🥜 Oleaginosas", name: "Nozes", unit: "kg", emoji: "🌰" },
+  { id: 45, cat: "🥜 Oleaginosas", name: "Avelã", unit: "kg", emoji: "🌰" },
+  { id: 46, cat: "🧁 Embalagens", name: "Caixa de Bolo (G)", unit: "un", emoji: "📦" },
+  { id: 47, cat: "🧁 Embalagens", name: "Caixa de Bolo (P)", unit: "un", emoji: "📦" },
+  { id: 48, cat: "🧁 Embalagens", name: "Forminhas de Cupcake", unit: "un", emoji: "🧁" },
+  { id: 49, cat: "🧁 Embalagens", name: "Saquinho Celofane", unit: "un", emoji: "🛍️" },
+  { id: 50, cat: "🧁 Embalagens", name: "Fitinha de Cetim", unit: "m", emoji: "🎀" },
+  { id: 51, cat: "🍰 Outros", name: "Óleo de Coco", unit: "ml", emoji: "🥥" },
+  { id: 52, cat: "🍰 Outros", name: "Pasta de Amendoim", unit: "kg", emoji: "🥜" },
+  { id: 53, cat: "🍰 Outros", name: "Coco Ralado", unit: "kg", emoji: "🥥" },
+];
+
+const TUTORIAL_STEPS = [
+  { id: "dashboard", title: "Bem-vinda ao Doce Gestão! 🍰", text: "Este é o seu painel principal. Aqui você acompanha faturamento, lucros e custos em tempo real. Use os filtros para ver períodos diferentes.", tab: 0 },
+  { id: "precificacao", title: "Calculadora Inteligente 🧮", text: "Aqui você precifica qualquer produto com exatidão. Selecione os ingredientes do nosso banco de dados, informe o tempo e mão de obra.", tab: 1 },
+  { id: "vendas", title: "Sistema de Vendas 🛍️", text: "Registre suas vendas aqui. Você pode reutilizar uma venda antiga, fracioná-la em pedaços menores e enviar pedidos pelo WhatsApp.", tab: 2 },
+  { id: "pedidos", title: "Enviar Pedidos 📲", text: "Monte o pedido profissional e envie direto no WhatsApp do cliente com todas as informações organizadas.", tab: 3 },
+  { id: "ingredientes", title: "Banco de Ingredientes 🌾", text: "Mais de 50 ingredientes cadastrados! Defina o preço de cada um e eles serão usados automaticamente na precificação.", tab: 4 },
+];
+
+function formatCurrency(v) {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
+}
+function formatDate(d) {
+  return new Date(d).toLocaleDateString("pt-BR");
+}
+
+// ============================================================
+// STORAGE HELPERS
+// ============================================================
+const STORAGE_KEY = "docegestao_v1";
+function loadData() {
+  try {
+    const raw = localStorage ? localStorage.getItem(STORAGE_KEY) : null;
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+function saveData(data) {
+  try {
+    if (localStorage) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+const initialState = {
+  firstTime: true,
+  ingredientPrices: {},
+  sales: [],
+  orders: [],
+};
+
+// ============================================================
+// MAIN APP
+// ============================================================
+function App() {
+  const [state, setState] = useState(() => loadData() || initialState);
+  const [tab, setTab] = useState(0);
+  const [tutorial, setTutorial] = useState({ active: false, step: 0 });
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    saveData(state);
+  }, [state]);
+
+  useEffect(() => {
+    if (state.firstTime) {
+      setTimeout(() => setTutorial({ active: true, step: 0 }), 800);
+    }
+  }, []);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  }, []);
+
+  const updateState = useCallback((patch) => {
+    setState(prev => ({ ...prev, ...patch }));
+  }, []);
+
+  const nextTutorial = () => {
+    const next = tutorial.step + 1;
+    if (next >= TUTORIAL_STEPS.length) {
+      setTutorial({ active: false, step: 0 });
+      updateState({ firstTime: false });
+    } else {
+      setTab(TUTORIAL_STEPS[next].tab);
+      setTutorial({ active: true, step: next });
+    }
+  };
+
+  const skipTutorial = () => {
+    setTutorial({ active: false, step: 0 });
+    updateState({ firstTime: false });
+  };
+
+  if (state.firstTime && tab === 0 && !tutorial.active) {
+    return (
+      <>
+        <GlobalStyle />
+        <WelcomeScreen onStart={() => setTutorial({ active: true, step: 0 })} />
+      </>
+    );
+  }
+
+  const tabs = [
+    { icon: "📊", label: "Painel" },
+    { icon: "🧮", label: "Preço" },
+    { icon: "🛍️", label: "Vendas" },
+    { icon: "📲", label: "Pedidos" },
+    { icon: "🌾", label: "Itens" },
+  ];
+
+  return (
+    <>
+      <GlobalStyle />
+      <div className="app-container">
+        <header className="header">
+          <div>
+            <div className="header-logo">Doce <span>Gestão</span></div>
+            <div className="header-subtitle">Sistema para Confeitaria</div>
+          </div>
+          <div className="header-icon" onClick={() => setTutorial({ active: true, step: 0 })}>❓</div>
+        </header>
+
+        <div className="content">
+          {tab === 0 && <Dashboard state={state} />}
+          {tab === 1 && <Precificacao state={state} updateState={updateState} showToast={showToast} />}
+          {tab === 2 && <Vendas state={state} updateState={updateState} showToast={showToast} />}
+          {tab === 3 && <Pedidos state={state} updateState={updateState} showToast={showToast} />}
+          {tab === 4 && <Ingredientes state={state} updateState={updateState} showToast={showToast} />}
+        </div>
+
+        <nav className="bottom-nav">
+          {tabs.map((t, i) => (
+            <button key={i} className={`nav-item ${tab === i ? "active" : ""}`} onClick={() => setTab(i)}>
+              <span className="nav-icon">{t.icon}</span>
+              <span className="nav-label">{t.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {tutorial.active && (
+          <TutorialOverlay
+            step={TUTORIAL_STEPS[tutorial.step]}
+            stepIndex={tutorial.step}
+            total={TUTORIAL_STEPS.length}
+            onNext={nextTutorial}
+            onSkip={skipTutorial}
+          />
+        )}
+
+        {toast && <div className="toast">✓ {toast}</div>}
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// WELCOME
+// ============================================================
+function WelcomeScreen({ onStart }) {
+  return (
+    <div className="welcome">
+      <div className="welcome-logo">Doce <span>Gestão</span></div>
+      <div className="welcome-tagline">Para confeiteiras de sucesso</div>
+      <div className="welcome-desc">
+        Precifique com exatidão, controle suas vendas e encante seus clientes — tudo em um só lugar.
+      </div>
+      <div className="welcome-features">
+        <div className="welcome-feature">
+          <div className="welcome-feature-icon">🧮</div>
+          <div className="welcome-feature-title">Precificação Inteligente</div>
+          <div className="welcome-feature-desc">Calcule o preço certo com ingredientes, tempo e mão de obra</div>
+        </div>
+        <div className="welcome-feature">
+          <div className="welcome-feature-icon">📊</div>
+          <div className="welcome-feature-title">Dashboard Completo</div>
+          <div className="welcome-feature-desc">Acompanhe lucros, faturamento e custos em tempo real</div>
+        </div>
+        <div className="welcome-feature">
+          <div className="welcome-feature-icon">🛍️</div>
+          <div className="welcome-feature-title">Sistema de Vendas</div>
+          <div className="welcome-feature-desc">Reutilize vendas, fracione produtos e organize tudo</div>
+        </div>
+        <div className="welcome-feature">
+          <div className="welcome-feature-icon">📲</div>
+          <div className="welcome-feature-title">Pedidos no WhatsApp</div>
+          <div className="welcome-feature-desc">Envie pedidos profissionais direto para seu cliente</div>
+        </div>
+      </div>
+      <button className="btn btn-gold btn-full" style={{ fontSize: 16, padding: "16px" }} onClick={onStart}>
+        Começar agora ✨
+      </button>
+    </div>
+  );
+}
+
+// ============================================================
+// TUTORIAL
+// ============================================================
+function TutorialOverlay({ step, stepIndex, total, onNext, onSkip }) {
+  return (
+    <div className="tutorial-overlay">
+      <div className="tutorial-tooltip" style={{ bottom: 100, left: 16, right: 16 }}>
+        <h4>{step.title}</h4>
+        <p>{step.text}</p>
+        <div className="tutorial-nav">
+          <span className="tutorial-step">{stepIndex + 1} de {total}</span>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="btn btn-ghost btn-sm" onClick={onSkip}>Pular</button>
+            <button className="btn btn-rose btn-sm" onClick={onNext}>
+              {stepIndex + 1 === total ? "Começar!" : "Próximo →"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function Dashboard({ state }) {
+  const [filter, setFilter] = useState("30d");
+
+  const now = new Date();
+  const filterMap = { today: 0, yesterday: 1, "7d": 7, "30d": 30, all: 9999 };
+
+  const filtered = state.sales.filter(s => {
+    const d = new Date(s.date);
+    const diff = (now - d) / (1000 * 60 * 60 * 24);
+    if (filter === "today") return diff < 1;
+    if (filter === "yesterday") return diff >= 1 && diff < 2;
+    return diff <= filterMap[filter];
+  });
+
+  const revenue = filtered.reduce((s, v) => s + v.price, 0);
+  const costs = filtered.reduce((s, v) => s + (v.cost || 0), 0);
+  const profit = revenue - costs;
+  const margin = revenue > 0 ? ((profit / revenue) * 100).toFixed(0) : 0;
+
+  const pills = [
+    { k: "today", l: "Hoje" },
+    { k: "yesterday", l: "Ontem" },
+    { k: "7d", l: "7 dias" },
+    { k: "30d", l: "30 dias" },
+    { k: "all", l: "Máximo" },
+  ];
+
+  return (
+    <div>
+      <div className="section-title">📊 Painel</div>
+      <div className="section-subtitle">Visão geral do seu negócio</div>
+
+      <div className="filter-pills">
+        {pills.map(p => (
+          <button key={p.k} className={`pill ${filter === p.k ? "active" : ""}`} onClick={() => setFilter(p.k)}>{p.l}</button>
+        ))}
+      </div>
+
+      <div className="grid-2" style={{ marginBottom: 12 }}>
+        <div className="stat-card">
+          <div className="stat-icon">💰</div>
+          <div className="stat-label">Faturamento</div>
+          <div className="stat-value" style={{ fontSize: 22 }}>{formatCurrency(revenue)}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon">📈</div>
+          <div className="stat-label">Lucro</div>
+          <div className="stat-value" style={{ fontSize: 22, color: profit >= 0 ? "var(--success)" : "var(--danger)" }}>
+            {formatCurrency(profit)}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ marginBottom: 16 }}>
+        <div className="stat-card">
+          <div className="stat-icon">💸</div>
+          <div className="stat-label">Custos</div>
+          <div className="stat-value" style={{ fontSize: 22, color: "var(--danger)" }}>{formatCurrency(costs)}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon">🎯</div>
+          <div className="stat-label">Margem</div>
+          <div className="stat-value" style={{ fontSize: 22 }}>{margin}%</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">
+          <div className="card-title-icon">🛍️</div>
+          Últimas Vendas
+        </div>
+        {filtered.length === 0 ? (
+          <div className="empty-state" style={{ padding: "20px 0" }}>
+            <div className="empty-state-icon">📭</div>
+            <p>Nenhuma venda no período</p>
+          </div>
+        ) : (
+          filtered.slice(-5).reverse().map(s => (
+            <div key={s.id} className="list-item">
+              <div className="list-item-icon" style={{ background: "var(--cream-2)" }}>🎂</div>
+              <div className="list-item-content">
+                <div className="list-item-title">{s.product}</div>
+                <div className="list-item-sub">{s.client || "—"} · {formatDate(s.date)}</div>
+              </div>
+              <div className="list-item-right">
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 16, fontWeight: 700, color: "var(--rose-dark)" }}>{formatCurrency(s.price)}</div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="card">
+        <div className="card-title"><div className="card-title-icon">📦</div>Total de Pedidos</div>
+        <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+          <div><div className="stat-label">Vendas</div><div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700 }}>{filtered.length}</div></div>
+          <div><div className="stat-label">Ticket Médio</div><div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700 }}>{formatCurrency(filtered.length ? revenue / filtered.length : 0)}</div></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PRECIFICAÇÃO
+// ============================================================
+function Precificacao({ state, updateState, showToast }) {
+  const [product, setProduct] = useState("");
+  const [portions, setPortions] = useState(1);
+  const [laborTime, setLaborTime] = useState(1);
+  const [laborRate, setLaborRate] = useState(25);
+  const [markup, setMarkup] = useState(40);
+  const [ingredients, setIngredients] = useState([]);
+  const [showIngModal, setShowIngModal] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const totalIngCost = ingredients.reduce((s, i) => s + (i.totalCost || 0), 0);
+  const laborCost = laborTime * laborRate;
+  const totalCost = totalIngCost + laborCost;
+  const suggestedPrice = totalCost * (1 + markup / 100);
+  const pricePerPortion = portions > 1 ? suggestedPrice / portions : suggestedPrice;
+
+  const removeIng = (idx) => setIngredients(prev => prev.filter((_, i) => i !== idx));
+
+  const updateQty = (idx, qty, unit) => {
+    setIngredients(prev => prev.map((ing, i) => {
+      if (i !== idx) return ing;
+      const pricePerKg = state.ingredientPrices[ing.id] || 0;
+      let costKg = pricePerKg;
+      let mult = 1;
+      if (unit === "g") mult = qty / 1000;
+      else if (unit === "kg") mult = qty;
+      else if (unit === "un") mult = qty * (pricePerKg / 12); // price per unit
+      else mult = qty;
+      const totalCost = unit === "un"
+        ? qty * (state.ingredientPrices[ing.id] || 0)
+        : mult * pricePerKg;
+      return { ...ing, qty, unit: unit || ing.unit, totalCost };
+    }));
+  };
+
+  const calculate = () => {
+    setResult({ totalCost, laborCost, totalIngCost, suggestedPrice, pricePerPortion, markup });
+    showToast("Precificação calculada!");
+  };
+
+  const saveAsSale = () => {
+    if (!result || !product) return;
+    const sale = {
+      id: Date.now(),
+      product,
+      client: "",
+      price: result.suggestedPrice,
+      cost: result.totalCost,
+      date: new Date().toISOString(),
+      ingredients,
+      portions,
+    };
+    updateState({ sales: [...state.sales, sale] });
+    showToast("Salvo como venda! 🎉");
+  };
+
+  return (
+    <div>
+      <div className="section-title">🧮 Precificação</div>
+      <div className="section-subtitle">Calcule o preço ideal do seu produto</div>
+
+      <div className="card">
+        <div className="form-group">
+          <label className="form-label">Nome do Produto</label>
+          <input className="form-input" placeholder="Ex: Bolo de Chocolate" value={product} onChange={e => setProduct(e.target.value)} />
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Porções / Fatias</label>
+            <input className="form-input" type="number" min="1" value={portions} onChange={e => setPortions(+e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Margem de Lucro %</label>
+            <input className="form-input" type="number" min="0" value={markup} onChange={e => setMarkup(+e.target.value)} />
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title"><div className="card-title-icon">⏱️</div>Mão de Obra</div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Horas de Preparo</label>
+            <input className="form-input" type="number" min="0" step="0.5" value={laborTime} onChange={e => setLaborTime(+e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">R$/hora</label>
+            <input className="form-input" type="number" min="0" value={laborRate} onChange={e => setLaborRate(+e.target.value)} />
+          </div>
+        </div>
+        <div className="info-box">
+          ⏱️ Custo de mão de obra: <strong style={{ marginLeft: 4 }}>{formatCurrency(laborCost)}</strong>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title" style={{ justifyContent: "space-between" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="card-title-icon">🌾</span> Ingredientes
+          </span>
+          <button className="btn btn-rose btn-sm" onClick={() => setShowIngModal(true)}>+ Adicionar</button>
+        </div>
+        {ingredients.length === 0 ? (
+          <div className="empty-state" style={{ padding: "16px 0" }}>
+            <p>Nenhum ingrediente. Clique em "+ Adicionar".</p>
+          </div>
+        ) : (
+          ingredients.map((ing, idx) => (
+            <IngredientRowEdit key={idx} ing={ing} onRemove={() => removeIng(idx)} onUpdate={(qty, unit) => updateQty(idx, qty, unit)} />
+          ))
+        )}
+        {ingredients.length > 0 && (
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
+            <span className="badge badge-rose">Total ingredientes: {formatCurrency(totalIngCost)}</span>
+          </div>
+        )}
+      </div>
+
+      <button className="btn btn-primary btn-full" style={{ marginBottom: 12 }} onClick={calculate}>
+        Calcular Preço ✨
+      </button>
+
+      {result && (
+        <div>
+          <div className="price-result">
+            <div className="price-result-label">Preço Sugerido</div>
+            <div className="price-result-value">{formatCurrency(result.suggestedPrice)}</div>
+            {portions > 1 && <div style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", marginTop: 4 }}>{formatCurrency(result.pricePerPortion)} por porção</div>}
+            <div className="price-result-breakdown">
+              <div className="price-result-item">
+                <div className="price-result-item-label">Ingredientes</div>
+                <div className="price-result-item-val">{formatCurrency(result.totalIngCost)}</div>
+              </div>
+              <div className="price-result-item">
+                <div className="price-result-item-label">Mão de Obra</div>
+                <div className="price-result-item-val">{formatCurrency(result.laborCost)}</div>
+              </div>
+              <div className="price-result-item">
+                <div className="price-result-item-label">Lucro</div>
+                <div className="price-result-item-val">{formatCurrency(result.suggestedPrice - result.totalCost)}</div>
+              </div>
+            </div>
+          </div>
+          {product && (
+            <button className="btn btn-success btn-full" style={{ marginTop: 12 }} onClick={saveAsSale}>
+              💾 Salvar como Venda
+            </button>
+          )}
+        </div>
+      )}
+
+      {showIngModal && (
+        <IngredientSearchModal
+          state={state}
+          onSelect={(ing) => {
+            const pricePerUnit = state.ingredientPrices[ing.id] || 0;
+            setIngredients(prev => [...prev, { ...ing, qty: 100, unit: ing.unit === "kg" ? "g" : ing.unit, totalCost: 0 }]);
+            setShowIngModal(false);
+          }}
+          onClose={() => setShowIngModal(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function IngredientRowEdit({ ing, onRemove, onUpdate }) {
+  const [qty, setQty] = useState(ing.qty);
+  const [unit, setUnit] = useState(ing.unit);
+  const unitOptions = ing.unit === "kg" ? ["g", "kg"] : [ing.unit];
+
+  const handle = (q, u) => {
+    setQty(q); setUnit(u);
+    onUpdate(q, u);
+  };
+
+  return (
+    <div className="ingredient-row">
+      <span style={{ fontSize: 20 }}>{ing.emoji}</span>
+      <div style={{ flex: 1 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{ing.name}</div>
+        <div style={{ display: "flex", gap: 6 }}>
+          <input
+            type="number" min="0"
+            value={qty}
+            onChange={e => handle(+e.target.value, unit)}
+            style={{ width: 70, padding: "4px 8px", border: "1.5px solid var(--cream-2)", borderRadius: 6, fontSize: 13, fontFamily: "DM Sans" }}
+          />
+          <select
+            value={unit}
+            onChange={e => handle(qty, e.target.value)}
+            style={{ padding: "4px 8px", border: "1.5px solid var(--cream-2)", borderRadius: 6, fontSize: 12, fontFamily: "DM Sans" }}
+          >
+            {unitOptions.map(u => <option key={u}>{u}</option>)}
+          </select>
+        </div>
+      </div>
+      <div style={{ textAlign: "right" }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--rose-dark)" }}>{formatCurrency(ing.totalCost)}</div>
+        <button onClick={onRemove} style={{ fontSize: 11, color: "var(--danger)", background: "none", border: "none", cursor: "pointer", marginTop: 2 }}>remover</button>
+      </div>
+    </div>
+  );
+}
+
+function IngredientSearchModal({ state, onSelect, onClose }) {
+  const [search, setSearch] = useState("");
+  const filtered = INGREDIENTS_DB.filter(i =>
+    i.name.toLowerCase().includes(search.toLowerCase()) ||
+    i.cat.toLowerCase().includes(search.toLowerCase())
+  );
+  const cats = [...new Set(filtered.map(i => i.cat))];
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">🌾 Buscar Ingrediente</div>
+        <div className="search-box">
+          <span className="search-icon">🔍</span>
+          <input autoFocus placeholder="Buscar ingrediente..." value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <div style={{ maxHeight: "55vh", overflowY: "auto" }}>
+          {cats.map(cat => (
+            <div key={cat}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--gray)", textTransform: "uppercase", letterSpacing: 1, padding: "8px 0 4px" }}>{cat}</div>
+              {filtered.filter(i => i.cat === cat).map(ing => {
+                const price = state.ingredientPrices[ing.id];
+                return (
+                  <div key={ing.id} className="list-item" onClick={() => onSelect(ing)}>
+                    <div className="list-item-icon" style={{ background: "var(--cream-2)" }}>{ing.emoji}</div>
+                    <div className="list-item-content">
+                      <div className="list-item-title">{ing.name}</div>
+                      <div className="list-item-sub">{price ? formatCurrency(price) + "/" + ing.unit : "Sem preço definido"}</div>
+                    </div>
+                    {!price && <span className="badge badge-gray" style={{ fontSize: 10 }}>Definir preço</span>}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// VENDAS
+// ============================================================
+function Vendas({ state, updateState, showToast }) {
+  const [showNew, setShowNew] = useState(false);
+  const [showDetail, setShowDetail] = useState(null);
+  const [search, setSearch] = useState("");
+
+  const filtered = state.sales.filter(s =>
+    s.product.toLowerCase().includes(search.toLowerCase()) ||
+    (s.client || "").toLowerCase().includes(search.toLowerCase())
+  );
+
+  const deleteSale = (id) => {
+    updateState({ sales: state.sales.filter(s => s.id !== id) });
+    setShowDetail(null);
+    showToast("Venda removida");
+  };
+
+  const duplicateSale = (sale) => {
+    const novo = { ...sale, id: Date.now(), date: new Date().toISOString(), client: "" };
+    updateState({ sales: [...state.sales, novo] });
+    showToast("Venda duplicada! 🎉");
+    setShowDetail(null);
+  };
+
+  const fractionSale = (sale) => {
+    const frac = { ...sale, id: Date.now(), date: new Date().toISOString(), price: sale.price / 2, product: sale.product + " (1/2)", client: "" };
+    updateState({ sales: [...state.sales, frac] });
+    showToast("Venda fracionada em metade! ✂️");
+    setShowDetail(null);
+  };
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+        <div className="section-title">🛍️ Vendas</div>
+        <button className="btn btn-rose btn-sm" onClick={() => setShowNew(true)}>+ Nova Venda</button>
+      </div>
+      <div className="section-subtitle">Gerencie todas as suas vendas</div>
+
+      <div className="search-box">
+        <span className="search-icon">🔍</span>
+        <input placeholder="Buscar por produto ou cliente..." value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-state-icon">🛍️</div>
+          <h3>Nenhuma venda ainda</h3>
+          <p>Clique em "+ Nova Venda" para registrar ou use a calculadora de precificação.</p>
+        </div>
+      ) : (
+        filtered.slice().reverse().map(s => (
+          <div key={s.id} className="sale-card" onClick={() => setShowDetail(s)}>
+            <div className="sale-card-header">
+              <div>
+                <div className="sale-card-title">{s.product}</div>
+                <div className="sale-card-client">👤 {s.client || "Cliente não informado"}</div>
+              </div>
+              <span className="badge badge-rose">{formatDate(s.date)}</span>
+            </div>
+            <div className="sale-card-footer">
+              <div className="sale-price">{formatCurrency(s.price)}</div>
+              {s.cost > 0 && <span className="badge badge-success">Lucro: {formatCurrency(s.price - s.cost)}</span>}
+            </div>
+          </div>
+        ))
+      )}
+
+      {showNew && (
+        <NewSaleModal
+          onSave={(sale) => {
+            updateState({ sales: [...state.sales, sale] });
+            showToast("Venda registrada! 🎉");
+            setShowNew(false);
+          }}
+          onClose={() => setShowNew(false)}
+        />
+      )}
+
+      {showDetail && (
+        <SaleDetailModal
+          sale={showDetail}
+          onDelete={() => deleteSale(showDetail.id)}
+          onDuplicate={() => duplicateSale(showDetail)}
+          onFraction={() => fractionSale(showDetail)}
+          onClose={() => setShowDetail(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function NewSaleModal({ onSave, onClose }) {
+  const [product, setProduct] = useState("");
+  const [client, setClient] = useState("");
+  const [price, setPrice] = useState("");
+  const [cost, setCost] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const save = () => {
+    if (!product || !price) return;
+    onSave({ id: Date.now(), product, client, price: +price, cost: +cost || 0, notes, date: new Date().toISOString() });
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">🛍️ Nova Venda</div>
+        <div className="form-group">
+          <label className="form-label">Produto *</label>
+          <input className="form-input" placeholder="Nome do produto" value={product} onChange={e => setProduct(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Cliente</label>
+          <input className="form-input" placeholder="Nome do cliente" value={client} onChange={e => setClient(e.target.value)} />
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Preço de Venda *</label>
+            <input className="form-input" type="number" placeholder="R$ 0,00" value={price} onChange={e => setPrice(e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Custo</label>
+            <input className="form-input" type="number" placeholder="R$ 0,00" value={cost} onChange={e => setCost(e.target.value)} />
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Observações</label>
+          <textarea className="form-input" rows="2" placeholder="Ex: sem lactose, entrega sábado..." value={notes} onChange={e => setNotes(e.target.value)} />
+        </div>
+        <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+          <button className="btn btn-ghost btn-full" onClick={onClose}>Cancelar</button>
+          <button className="btn btn-rose btn-full" onClick={save} disabled={!product || !price}>Salvar Venda</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SaleDetailModal({ sale, onDelete, onDuplicate, onFraction, onClose }) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">{sale.product}</div>
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+            <span className="badge badge-rose">{formatDate(sale.date)}</span>
+            {sale.client && <span className="badge badge-gold">👤 {sale.client}</span>}
+          </div>
+          <div style={{ display: "flex", gap: 16 }}>
+            <div><div className="stat-label">Preço de Venda</div><div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 700, color: "var(--rose-dark)" }}>{formatCurrency(sale.price)}</div></div>
+            {sale.cost > 0 && <div><div className="stat-label">Lucro</div><div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 700, color: "var(--success)" }}>{formatCurrency(sale.price - sale.cost)}</div></div>}
+          </div>
+          {sale.notes && <div style={{ marginTop: 12, fontSize: 13, color: "var(--gray)", background: "var(--cream)", padding: "10px 12px", borderRadius: 8 }}>{sale.notes}</div>}
+        </div>
+
+        <div className="divider" />
+        <div style={{ fontSize: 11, color: "var(--gray)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 10, fontWeight: 600 }}>Ações</div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <button className="btn btn-outline btn-full" onClick={onDuplicate}>📋 Reutilizar como Nova Venda</button>
+          <button className="btn btn-outline btn-full" onClick={onFraction}>✂️ Fracionar (vender metade)</button>
+          <button className="btn btn-danger btn-full" onClick={onDelete}>🗑️ Excluir Venda</button>
+          <button className="btn btn-ghost btn-full" onClick={onClose}>Fechar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PEDIDOS
+// ============================================================
+function Pedidos({ state, updateState, showToast }) {
+  const [showNew, setShowNew] = useState(false);
+  const [orders, setOrders] = useState(state.orders || []);
+
+  const saveOrder = (order) => {
+    const updated = [...orders, order];
+    setOrders(updated);
+    updateState({ orders: updated });
+    showToast("Pedido criado! 📲");
+    setShowNew(false);
+  };
+
+  const sendWhatsApp = (order) => {
+    const msg = `🍰 *PEDIDO - ${order.business || "Minha Confeitaria"}*\n\n` +
+      `👤 Cliente: ${order.client}\n` +
+      `📦 Produto: ${order.product}\n` +
+      `🔢 Quantidade: ${order.qty}\n` +
+      `📅 Entrega: ${order.delivery || "A combinar"}\n` +
+      `💰 Valor: ${formatCurrency(order.price)}\n` +
+      (order.notes ? `📝 Obs: ${order.notes}\n` : "") +
+      `\nObrigada pela preferência! 🎀`;
+    const phone = order.phone ? order.phone.replace(/\D/g, "") : "";
+    const url = `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  };
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+        <div className="section-title">📲 Pedidos</div>
+        <button className="btn btn-rose btn-sm" onClick={() => setShowNew(true)}>+ Novo Pedido</button>
+      </div>
+      <div className="section-subtitle">Envie pedidos profissionais pelo WhatsApp</div>
+
+      <div className="info-box" style={{ marginBottom: 16 }}>
+        📲 Monte o pedido e envie diretamente no WhatsApp do seu cliente com um toque!
+      </div>
+
+      {orders.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-state-icon">📲</div>
+          <h3>Nenhum pedido ainda</h3>
+          <p>Crie pedidos profissionais e envie direto no WhatsApp do cliente.</p>
+        </div>
+      ) : (
+        orders.slice().reverse().map(o => (
+          <div key={o.id} className="sale-card" style={{ borderLeftColor: "var(--gold)" }}>
+            <div className="sale-card-header">
+              <div>
+                <div className="sale-card-title">{o.product}</div>
+                <div className="sale-card-client">👤 {o.client} · {o.qty}</div>
+              </div>
+              <span className="badge badge-gold">Entrega: {o.delivery || "A combinar"}</span>
+            </div>
+            <div className="sale-card-footer">
+              <div className="sale-price" style={{ color: "var(--gold)" }}>{formatCurrency(o.price)}</div>
+              <button className="btn btn-success btn-sm" onClick={() => sendWhatsApp(o)}>
+                📲 WhatsApp
+              </button>
+            </div>
+          </div>
+        ))
+      )}
+
+      {showNew && (
+        <NewOrderModal
+          onSave={saveOrder}
+          sales={state.sales}
+          onClose={() => setShowNew(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function NewOrderModal({ onSave, sales, onClose }) {
+  const [client, setClient] = useState("");
+  const [phone, setPhone] = useState("");
+  const [product, setProduct] = useState("");
+  const [qty, setQty] = useState("1 unidade");
+  const [delivery, setDelivery] = useState("");
+  const [price, setPrice] = useState("");
+  const [notes, setNotes] = useState("");
+  const [business, setBusiness] = useState("Minha Confeitaria");
+
+  const fillFromSale = (sale) => {
+    setProduct(sale.product);
+    setPrice(String(sale.price));
+    setClient(sale.client || "");
+  };
+
+  const save = () => {
+    if (!client || !product || !price) return;
+    onSave({ id: Date.now(), client, phone, product, qty, delivery, price: +price, notes, business, date: new Date().toISOString() });
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">📲 Novo Pedido</div>
+
+        {sales.length > 0 && (
+          <div className="form-group">
+            <label className="form-label">Usar Venda Existente</label>
+            <select className="form-select" onChange={e => { const s = sales.find(x => x.id === +e.target.value); if (s) fillFromSale(s); }}>
+              <option value="">Selecionar venda...</option>
+              {sales.map(s => <option key={s.id} value={s.id}>{s.product} — {formatCurrency(s.price)}</option>)}
+            </select>
+          </div>
+        )}
+
+        <div className="form-group">
+          <label className="form-label">Nome da sua Confeitaria</label>
+          <input className="form-input" value={business} onChange={e => setBusiness(e.target.value)} />
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Cliente *</label>
+            <input className="form-input" placeholder="Nome" value={client} onChange={e => setClient(e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">WhatsApp</label>
+            <input className="form-input" placeholder="11999999999" value={phone} onChange={e => setPhone(e.target.value)} />
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Produto *</label>
+          <input className="form-input" placeholder="Nome do produto" value={product} onChange={e => setProduct(e.target.value)} />
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Quantidade</label>
+            <input className="form-input" placeholder="Ex: 1 bolo" value={qty} onChange={e => setQty(e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Valor *</label>
+            <input className="form-input" type="number" placeholder="R$" value={price} onChange={e => setPrice(e.target.value)} />
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Data de Entrega</label>
+          <input className="form-input" type="date" value={delivery} onChange={e => setDelivery(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Observações</label>
+          <textarea className="form-input" rows="2" placeholder="Personalizações, sabores, endereço..." value={notes} onChange={e => setNotes(e.target.value)} />
+        </div>
+        <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+          <button className="btn btn-ghost btn-full" onClick={onClose}>Cancelar</button>
+          <button className="btn btn-success btn-full" onClick={save} disabled={!client || !product || !price}>💾 Criar Pedido</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// INGREDIENTES
+// ============================================================
+const CAT_META = {
+  "🌾 Farinhas":           { bg: "#F5EFE6", accent: "#C8A96E", icon: "🌾" },
+  "🍫 Chocolates":         { bg: "#F5EBE6", accent: "#8B4A3A", icon: "🍫" },
+  "🥚 Ovos & Laticínios":  { bg: "#FFF8EC", accent: "#C9A040", icon: "🥚" },
+  "🍬 Açúcares":           { bg: "#FFF0F5", accent: "#C86A8A", icon: "🍬" },
+  "🌸 Fermentos & Bases":  { bg: "#F0F5FF", accent: "#6A7AC8", icon: "🌸" },
+  "🌺 Essências & Aromas": { bg: "#FFF0F8", accent: "#C86AAA", icon: "🌺" },
+  "🍓 Frutas & Polpas":    { bg: "#FFF0F0", accent: "#C86A6A", icon: "🍓" },
+  "🎂 Confeitos & Decoração": { bg: "#F5F0FF", accent: "#8A6AC8", icon: "🎂" },
+  "🥜 Oleaginosas":        { bg: "#F5F0E8", accent: "#8A6A3A", icon: "🥜" },
+  "🧁 Embalagens":         { bg: "#F0FFF5", accent: "#3AA870", icon: "🧁" },
+  "🍰 Outros":             { bg: "#F8F5F0", accent: "#8A7A6A", icon: "🍰" },
+};
+
+function Ingredientes({ state, updateState, showToast }) {
+  const [search, setSearch] = useState("");
+  const [openCat, setOpenCat] = useState(null);
+  const [editId, setEditId] = useState(null);
+  const [editPrice, setEditPrice] = useState("");
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const customIngredients = state.customIngredients || [];
+  const allIngredients = [...INGREDIENTS_DB, ...customIngredients];
+  const allCats = [...new Set(allIngredients.map(i => i.cat))];
+
+  const savePrice = (id) => {
+    updateState({ ingredientPrices: { ...state.ingredientPrices, [id]: +editPrice } });
+    setEditId(null);
+    showToast("Preço atualizado!");
+  };
+
+  const deleteCustom = (id) => {
+    updateState({ customIngredients: customIngredients.filter(i => i.id !== id) });
+    showToast("Ingrediente removido");
+  };
+
+  const totalAll = allIngredients.length;
+  const defined = Object.keys(state.ingredientPrices).length;
+
+  const isSearching = search.trim().length > 0;
+  const searchResults = allIngredients.filter(i =>
+    i.name.toLowerCase().includes(search.toLowerCase()) ||
+    i.cat.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+        <div className="section-title">🌾 Ingredientes</div>
+        <button className="btn btn-rose btn-sm" onClick={() => setShowAddModal(true)}>+ Cadastrar</button>
+      </div>
+      <div className="section-subtitle">Banco com {totalAll} ingredientes{customIngredients.length > 0 ? ` · ${customIngredients.length} criado(s) por você` : ""}</div>
+
+      <div className="info-box" style={{ marginBottom: 16 }}>
+        💡 Toque em uma categoria para ver e definir preços. Eles são usados automaticamente na precificação!
+        <strong style={{ display: "block", marginTop: 4 }}>{defined} de {totalAll} com preço definido</strong>
+      </div>
+
+      <div className="search-box">
+        <span className="search-icon">🔍</span>
+        <input
+          placeholder="Buscar ingrediente..."
+          value={search}
+          onChange={e => { setSearch(e.target.value); setOpenCat(null); }}
+        />
+      </div>
+
+      {isSearching ? (
+        // SEARCH RESULTS FLAT VIEW
+        <div className="card">
+          <div style={{ fontSize: 12, color: "var(--gray)", marginBottom: 10 }}>{searchResults.length} resultado(s) para "{search}"</div>
+          {searchResults.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "20px 0" }}>
+              <div style={{ fontSize: 32, marginBottom: 10 }}>🔍</div>
+              <div style={{ fontSize: 14, color: "var(--brown)", fontWeight: 600, marginBottom: 6 }}>Não encontrado</div>
+              <div style={{ fontSize: 13, color: "var(--gray)", marginBottom: 16 }}>"{search}" não está no banco ainda.</div>
+              <button className="btn btn-rose" onClick={() => setShowAddModal(true)}>✚ Cadastrar "{search}"</button>
+            </div>
+          ) : (
+            <>
+              {searchResults.map(ing => (
+                <IngredientEditRow key={ing.id} ing={ing} state={state} editId={editId} editPrice={editPrice}
+                  setEditId={setEditId} setEditPrice={setEditPrice} savePrice={savePrice}
+                  isCustom={!!customIngredients.find(c => c.id === ing.id)} onDelete={deleteCustom} />
+              ))}
+              <div style={{ borderTop: "1px solid var(--cream-2)", paddingTop: 12, marginTop: 4, textAlign: "center" }}>
+                <button className="btn btn-outline btn-sm" onClick={() => setShowAddModal(true)}>✚ Não achou? Cadastrar novo</button>
+              </div>
+            </>
+          )}
+        </div>
+      ) : (
+        // CATEGORY CARDS
+        allCats.map(cat => {
+          const items = INGREDIENTS_DB.filter(i => i.cat === cat);
+          const meta = CAT_META[cat] || { bg: "var(--cream-2)", accent: "var(--rose)", icon: "📦" };
+          const definedInCat = items.filter(i => state.ingredientPrices[i.id]).length;
+          const isOpen = openCat === cat;
+
+          return (
+            <div key={cat} style={{ marginBottom: 10, borderRadius: "var(--radius)", overflow: "hidden", boxShadow: "var(--shadow)" }}>
+              {/* CATEGORY HEADER — always visible */}
+              <button
+                onClick={() => setOpenCat(isOpen ? null : cat)}
+                style={{
+                  width: "100%", display: "flex", alignItems: "center", gap: 14,
+                  padding: "14px 16px",
+                  background: isOpen ? meta.accent : "var(--white)",
+                  border: "none", cursor: "pointer",
+                  transition: "background 0.2s",
+                }}
+              >
+                <div style={{
+                  width: 44, height: 44, borderRadius: 12,
+                  background: isOpen ? "rgba(255,255,255,0.2)" : meta.bg,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 22, flexShrink: 0,
+                }}>
+                  {meta.icon}
+                </div>
+                <div style={{ flex: 1, textAlign: "left" }}>
+                  <div style={{
+                    fontWeight: 600, fontSize: 14,
+                    color: isOpen ? "white" : "var(--brown)",
+                  }}>
+                    {cat.replace(/^[^\s]+\s/, "")}
+                  </div>
+                  <div style={{ fontSize: 11, color: isOpen ? "rgba(255,255,255,0.75)" : "var(--gray)", marginTop: 2 }}>
+                    {items.length} itens · {definedInCat} com preço
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  {definedInCat > 0 && (
+                    <span style={{
+                      background: isOpen ? "rgba(255,255,255,0.25)" : meta.bg,
+                      color: isOpen ? "white" : meta.accent,
+                      fontSize: 11, fontWeight: 600,
+                      padding: "3px 10px", borderRadius: 20,
+                    }}>
+                      {definedInCat}/{items.length}
+                    </span>
+                  )}
+                  <span style={{ fontSize: 18, color: isOpen ? "white" : "var(--gray)", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
+                    ›
+                  </span>
+                </div>
+              </button>
+
+              {/* EXPANDED INGREDIENT LIST */}
+              {isOpen && (
+                <div style={{ background: "var(--white)", borderTop: `2px solid ${meta.accent}` }}>
+                  {items.map(ing => (
+                    <IngredientEditRow key={ing.id} ing={ing} state={state} editId={editId} editPrice={editPrice}
+                      setEditId={setEditId} setEditPrice={setEditPrice} savePrice={savePrice}
+                      isCustom={!!customIngredients.find(c => c.id === ing.id)} onDelete={deleteCustom} />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })
+      )}
+
+      {!isSearching && (
+        <button className="btn btn-outline btn-full" style={{ marginTop: 4, borderStyle: "dashed" }} onClick={() => setShowAddModal(true)}>
+          ✚ Cadastrar novo ingrediente
+        </button>
+      )}
+
+      {showAddModal && (
+        <AddIngredientModal
+          initialName={isSearching ? search : ""}
+          onSave={(ing) => {
+            updateState({ customIngredients: [...customIngredients, ing] });
+            showToast(`"${ing.name}" cadastrado! 🎉`);
+            setShowAddModal(false);
+            setSearch("");
+            setOpenCat(ing.cat);
+          }}
+          onClose={() => setShowAddModal(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function IngredientEditRow({ ing, state, editId, editPrice, setEditId, setEditPrice, savePrice, isCustom, onDelete }) {
+  const price = state.ingredientPrices[ing.id];
+  const isEditing = editId === ing.id;
+
+  return (
+    <div className="list-item" style={{ position: "relative" }}>
+      <div style={{ position: "relative" }}>
+        <div className="list-item-icon" style={{ background: "var(--cream-2)", fontSize: 18 }}>{ing.emoji}</div>
+        {isCustom && <span style={{ position: "absolute", top: -4, right: -4, fontSize: 8, background: "var(--rose)", color: "white", borderRadius: 6, padding: "1px 4px", fontWeight: 700 }}>SEU</span>}
+      </div>
+      <div className="list-item-content">
+        <div className="list-item-title">{ing.name}</div>
+        {isEditing ? (
+          <div style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
+            <input
+              autoFocus
+              type="number" min="0" step="0.01"
+              value={editPrice}
+              onChange={e => setEditPrice(e.target.value)}
+              placeholder="R$"
+              style={{ width: 80, padding: "5px 8px", border: "1.5px solid var(--rose-light)", borderRadius: 6, fontSize: 13, fontFamily: "DM Sans" }}
+            />
+            <span style={{ fontSize: 12, color: "var(--gray)" }}>/{ing.unit}</span>
+            <button className="btn btn-rose btn-sm" onClick={() => savePrice(ing.id)}>✓</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setEditId(null)}>✕</button>
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: price ? "var(--success)" : "var(--gray)", marginTop: 2 }}>
+            {price ? `${formatCurrency(price)}/${ing.unit}` : "Toque em Definir para adicionar preço"}
+          </div>
+        )}
+      </div>
+      {!isEditing && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <button
+            className={`btn btn-sm ${price ? "btn-outline" : "btn-rose"}`}
+            onClick={() => { setEditId(ing.id); setEditPrice(price ? String(price) : ""); }}
+          >
+            {price ? "✏️" : "Definir"}
+          </button>
+          {isCustom && (
+            <button
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: 15, color: "var(--danger)", padding: "4px", lineHeight: 1 }}
+              onClick={() => onDelete(ing.id)}
+            >🗑️</button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AddIngredientModal({ initialName, onSave, onClose }) {
+  const [name, setName] = useState(initialName || "");
+  const [cat, setCat] = useState("🍰 Outros");
+  const [unit, setUnit] = useState("kg");
+  const [emoji, setEmoji] = useState("🧴");
+
+  const catOptions = [
+    "🌾 Farinhas","🍫 Chocolates","🥚 Ovos & Laticínios","🍬 Açúcares",
+    "🌸 Fermentos & Bases","🌺 Essências & Aromas","🍓 Frutas & Polpas",
+    "🎂 Confeitos & Decoração","🥜 Oleaginosas","🧁 Embalagens","🍰 Outros",
+  ];
+  const unitOptions = ["kg","g","L","ml","un","m","cx"];
+  const emojiOptions = ["🧴","🫙","🌿","🍵","🫐","🍑","🍒","🥭","🍍","🌶️","🧄","🧅","🥕","🌰","🫘","🧃","🥤","☕","🫖","🧊","💧","🧂","📦","🎁","🛒","🎀","🍰","🧁","🎂","🌺","🌸","🍓","🍫","🌾"];
+
+  const save = () => {
+    if (!name.trim()) return;
+    onSave({ id: `custom_${Date.now()}`, name: name.trim(), cat, unit, emoji });
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">✚ Cadastrar Ingrediente</div>
+        <div className="form-group">
+          <label className="form-label">Nome *</label>
+          <input className="form-input" autoFocus placeholder="Ex: Pasta de Pistache" value={name} onChange={e => setName(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Categoria</label>
+          <select className="form-select" value={cat} onChange={e => setCat(e.target.value)}>
+            {catOptions.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">Unidade</label>
+            <select className="form-select" value={unit} onChange={e => setUnit(e.target.value)}>
+              {unitOptions.map(u => <option key={u} value={u}>{u}</option>)}
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Ícone</label>
+            <select className="form-select" value={emoji} onChange={e => setEmoji(e.target.value)}>
+              {emojiOptions.map(em => <option key={em} value={em}>{em} {em}</option>)}
+            </select>
+          </div>
+        </div>
+        <div style={{ background: "var(--cream)", borderRadius: "var(--radius-sm)", padding: "12px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ fontSize: 28 }}>{emoji}</span>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 14, color: "var(--brown)" }}>{name || "Nome do ingrediente"}</div>
+            <div style={{ fontSize: 12, color: "var(--gray)", marginTop: 2 }}>{cat.replace(/^[^\s]+\s/, "")} · por {unit}</div>
+          </div>
+          <span style={{ marginLeft: "auto", fontSize: 10, background: "var(--rose)", color: "white", borderRadius: 6, padding: "2px 7px", fontWeight: 700 }}>SEU</span>
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-ghost btn-full" onClick={onClose}>Cancelar</button>
+          <button className="btn btn-rose btn-full" onClick={save} disabled={!name.trim()}>Cadastrar ✨</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+const container = document.getElementById('doce-gestao-root');
+const root = ReactDOM.createRoot(container);
+root.render(<App />);
+</script>
+</body>
+</html>
